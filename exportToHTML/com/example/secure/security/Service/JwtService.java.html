@@ -1,0 +1,93 @@
+<html>
+<head>
+<title>JwtService.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #ed864a;}
+.s1 { color: #ebebeb;}
+.s2 { color: #ed864a; font-weight: bold;}
+.s3 { color: #54b33e;}
+.s4 { color: #33ccff; font-weight: bold;}
+</style>
+</head>
+<body bgcolor="#131314">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+JwtService.java</font>
+</center></td></tr></table>
+<pre><span class="s0">package </span><span class="s1">com.example.secure.security.Service</span><span class="s2">;</span>
+
+
+<span class="s0">import <a href="../../../../../com/example/secure/security/exception/CustomException.java.html">com.example.secure.security.exception.CustomException</a></span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">io.jsonwebtoken.*</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">io.jsonwebtoken.io.Decoders</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">io.jsonwebtoken.security.Keys</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.security.authentication.BadCredentialsException</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.security.core.userdetails.UserDetails</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.stereotype.Service</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">java.security.Key</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java.util.Base64</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java.util.Date</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java.util.HashMap</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java.util.Map</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java.util.function.Function</span><span class="s2">;</span>
+
+<span class="s1">@Service</span>
+<span class="s0">public class </span><span class="s1">JwtService {</span>
+    <span class="s0">private static final </span><span class="s1">String secret_key=</span><span class="s3">&quot;Oc8QJtFpJgNqP2q72Bny+6/5rNt5sMG09M/6JSFs7E5kPVvQu8lF8VEg8b9QPcSx</span><span class="s0">\n</span><span class="s3">&quot;</span><span class="s2">;</span>
+    <span class="s0">public </span><span class="s1">String extractUsername(String token){</span>
+<span class="s0">return </span><span class="s1">extractClaim(token</span><span class="s2">,</span><span class="s1">Claims::getSubject)</span><span class="s2">;</span>
+    <span class="s1">}</span>
+    <span class="s0">public </span><span class="s1">&lt;T&gt; T extractClaim(String token</span><span class="s2">, </span><span class="s1">Function&lt;Claims</span><span class="s2">, </span><span class="s1">T&gt; claimsResolver){</span>
+        <span class="s0">final </span><span class="s1">Claims claims=extractAllClaims(token)</span><span class="s2">;</span>
+        <span class="s0">return </span><span class="s1">claimsResolver.apply(claims)</span><span class="s2">;</span>
+    <span class="s1">}</span>
+    <span class="s0">public </span><span class="s1">String generateToken(UserDetails userDetails){</span>
+        <span class="s0">return </span><span class="s1">generateToken(</span><span class="s0">new </span><span class="s1">HashMap&lt;&gt;()</span><span class="s2">, </span><span class="s1">userDetails)</span><span class="s2">;</span>
+    <span class="s1">}</span>
+    <span class="s0">public </span><span class="s1">String generateToken(Map&lt;String</span><span class="s2">,</span><span class="s1">Object&gt;extraclaims</span><span class="s2">, </span><span class="s1">UserDetails userDetails){</span>
+<span class="s0">return </span><span class="s1">Jwts.builder().setClaims(extraclaims).setSubject(userDetails.getUsername())</span>
+        <span class="s1">.setIssuedAt(</span><span class="s0">new </span><span class="s1">Date(System.currentTimeMillis()))</span>
+        <span class="s1">.setExpiration(</span><span class="s0">new </span><span class="s1">Date(System.currentTimeMillis()+</span><span class="s4">1000</span><span class="s1">*</span><span class="s4">60</span><span class="s1">*</span><span class="s4">10</span><span class="s1">))</span>
+        <span class="s1">.signWith(getSignInKey()</span><span class="s2">, </span><span class="s1">SignatureAlgorithm.HS256)</span>
+        <span class="s1">.compact()</span><span class="s2">;</span>
+    <span class="s1">}</span>
+    <span class="s0">public boolean </span><span class="s1">isTokenValid(String token</span><span class="s2">, </span><span class="s1">UserDetails userDetails) {</span>
+
+        <span class="s0">try </span><span class="s1">{</span>
+            <span class="s0">final </span><span class="s1">String username = extractUsername(token)</span><span class="s2">;</span>
+            <span class="s0">return </span><span class="s1">(username.equals(userDetails.getUsername())) &amp;&amp; !isTokenExpired(token)</span><span class="s2">;</span>
+        <span class="s1">} </span><span class="s0">catch </span><span class="s1">(ExpiredJwtException e) {</span>
+            <span class="s0">throw new <a href="../../../../../com/example/secure/security/exception/CustomException.java.html">CustomException</a></span><span class="s1">(</span><span class="s3">&quot;Token has expired&quot;</span><span class="s1">)</span><span class="s2">;</span>
+        <span class="s1">} </span><span class="s0">catch </span><span class="s1">(JwtException e) {</span>
+            <span class="s0">throw new <a href="../../../../../com/example/secure/security/exception/CustomException.java.html">CustomException</a></span><span class="s1">(</span><span class="s3">&quot;Invalid token&quot;</span><span class="s1">)</span><span class="s2">;</span>
+        <span class="s1">}</span>
+
+    <span class="s1">}</span>
+
+    <span class="s0">private boolean </span><span class="s1">isTokenExpired(String token) {</span>
+        <span class="s0">return </span><span class="s1">extractExpiration(token).before(</span><span class="s0">new </span><span class="s1">Date())</span><span class="s2">;</span>
+    <span class="s1">}</span>
+
+    <span class="s0">private </span><span class="s1">Date extractExpiration(String token) {</span>
+       <span class="s0">return </span><span class="s1">extractClaim(token</span><span class="s2">,</span><span class="s1">Claims::getExpiration)</span><span class="s2">;</span>
+    <span class="s1">}</span>
+
+    <span class="s0">private </span><span class="s1">Claims extractAllClaims(String token) {</span>
+            <span class="s0">return </span><span class="s1">Jwts.parser().setSigningKey(getSignInKey())</span>
+                    <span class="s1">.build()</span>
+                    <span class="s1">.parseClaimsJws(token)</span>
+                    <span class="s1">.getBody()</span><span class="s2">;</span>
+
+    <span class="s1">}</span>
+
+    <span class="s0">private </span><span class="s1">Key getSignInKey() {</span>
+        <span class="s0">byte</span><span class="s1">[] keyBytes= Decoders.BASE64.decode(secret_key)</span><span class="s2">;</span>
+        <span class="s0">return </span><span class="s1">Keys.hmacShaKeyFor(keyBytes)</span><span class="s2">;</span>
+    <span class="s1">}</span>
+<span class="s1">}</span>
+</pre>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<html>
+<head>
+<title>AuthenticationService.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #ed864a;}
+.s1 { color: #ebebeb;}
+.s2 { color: #ed864a; font-weight: bold;}
+.s3 { color: #33ccff; font-weight: bold;}
+.s4 { color: #54b33e;}
+</style>
+</head>
+<body bgcolor="#131314">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+AuthenticationService.java</font>
+</center></td></tr></table>
+<pre><span class="s0">package </span><span class="s1">com.example.secure.security.Service</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">com.example.secure.security.Entitites.*</span><span class="s2">;</span>
+<span class="s0">import <a href="../../../../../com/example/secure/security/Repository/UserRepository.java.html">com.example.secure.security.Repository.UserRepository</a></span><span class="s2">;</span>
+<span class="s0">import <a href="../../../../../com/example/secure/security/exception/CustomException.java.html">com.example.secure.security.exception.CustomException</a></span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">lombok.RequiredArgsConstructor</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.scheduling.annotation.Async</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.security.authentication.AuthenticationManager</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.security.authentication.BadCredentialsException</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.security.authentication.UsernamePasswordAuthenticationToken</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.security.crypto.password.PasswordEncoder</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.stereotype.Service</span><span class="s2">;</span>
+
+
+<span class="s0">import </span><span class="s1">java.util.List</span><span class="s2">;</span>
+
+<span class="s1">@Service</span>
+<span class="s1">@RequiredArgsConstructor</span>
+<span class="s0">public class </span><span class="s1">AuthenticationService {</span>
+<span class="s0">private final <a href="../../../../../com/example/secure/security/Repository/UserRepository.java.html">UserRepository</a> </span><span class="s1">repository</span><span class="s2">;</span>
+<span class="s0">private final </span><span class="s1">PasswordEncoder passwordEncoder</span><span class="s2">;</span>
+<span class="s0">private final <a href="JwtService.java.html">JwtService</a> </span><span class="s1">jwtService</span><span class="s2">;</span>
+<span class="s0">private final </span><span class="s1">AuthenticationManager authenticationManager</span><span class="s2">;</span>
+
+
+    <span class="s1">@Async</span>
+    <span class="s0">public void </span><span class="s1">sendWelcomeEmail(String email) {</span>
+        <span class="s0">try </span><span class="s1">{</span>
+            <span class="s1">Thread.sleep(</span><span class="s3">2000</span><span class="s1">)</span><span class="s2">;</span>
+            <span class="s1">System.out.println(</span><span class="s4">&quot;Welcome email sent to: &quot; </span><span class="s1">+ email)</span><span class="s2">;</span>
+        <span class="s1">} </span><span class="s0">catch </span><span class="s1">(InterruptedException e) {</span>
+            <span class="s1">Thread.currentThread().interrupt()</span><span class="s2">;</span>
+        <span class="s1">}</span>
+    <span class="s1">}</span>
+
+    <span class="s0">public </span><span class="s1">String register(<a href="../../../../../com/example/secure/security/Entitites/RegisterRequest.java.html">RegisterRequest</a> request){</span>
+        <span class="s1">var user= <a href="../../../../../com/example/secure/security/Entitites/User.java.html">User</a>.builder()</span>
+                <span class="s1">.firstname(request.getFirstname())</span>
+                <span class="s1">.lastname(request.getLastname())</span>
+                <span class="s1">.email(request.getEmail())</span>
+                <span class="s1">.password(passwordEncoder.encode(request.getPassword()))</span>
+                <span class="s1">.role(request.getRole() != </span><span class="s0">null </span><span class="s1">? request.getRole() : <a href="../../../../../com/example/secure/security/Entitites/Role.java.html">Role</a>.USER)</span>
+                <span class="s1">.build()</span><span class="s2">;</span>
+        <span class="s1">repository.save(user)</span><span class="s2">;</span>
+
+        <span class="s1">sendWelcomeEmail(user.getEmail())</span><span class="s2">;</span>
+
+        <span class="s0">return </span><span class="s4">&quot;Your Registeration has been successful&quot;</span><span class="s2">;</span>
+    <span class="s1">}</span>
+    <span class="s0">public <a href="../../../../../com/example/secure/security/Entitites/AuthenticationResponse.java.html">AuthenticationResponse</a> </span><span class="s1">authenticate(<a href="../../../../../com/example/secure/security/Entitites/AuthenticationRequest.java.html">AuthenticationRequest</a> request) {</span>
+        <span class="s0">try </span><span class="s1">{</span>
+            <span class="s1">authenticationManager.authenticate(</span>
+                    <span class="s0">new </span><span class="s1">UsernamePasswordAuthenticationToken(request.getEmail()</span><span class="s2">, </span><span class="s1">request.getPassword())</span>
+            <span class="s1">)</span><span class="s2">;</span>
+        <span class="s1">} </span><span class="s0">catch </span><span class="s1">(BadCredentialsException e) {</span>
+            <span class="s0">throw new <a href="../../../../../com/example/secure/security/exception/CustomException.java.html">CustomException</a></span><span class="s1">(</span><span class="s4">&quot;Invalid email or password&quot;</span><span class="s1">)</span><span class="s2">;</span>
+        <span class="s1">}</span>
+        <span class="s1">var user = repository.findByEmail(request.getEmail()).orElseThrow()</span><span class="s2">;</span>
+        <span class="s1">var jwtToken = jwtService.generateToken(user)</span><span class="s2">;</span>
+        <span class="s0">return <a href="../../../../../com/example/secure/security/Entitites/AuthenticationResponse.java.html">AuthenticationResponse</a></span><span class="s1">.builder()</span>
+                <span class="s1">.token(jwtToken)</span>
+                <span class="s1">.build()</span><span class="s2">;</span>
+    <span class="s1">}</span>
+
+    <span class="s0">public </span><span class="s1">List&lt;User&gt; getAll(){</span>
+       <span class="s0">return </span><span class="s1">repository.findAll()</span><span class="s2">;</span>
+    <span class="s1">}</span>
+<span class="s1">}</span>
+</pre>
+</body>
+</html>

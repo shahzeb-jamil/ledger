@@ -1,0 +1,62 @@
+<html>
+<head>
+<title>GlobalExceptionHandler.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #ed864a;}
+.s1 { color: #ebebeb;}
+.s2 { color: #ed864a; font-weight: bold;}
+.s3 { color: #7ec3e6;}
+.s4 { color: #54b33e;}
+</style>
+</head>
+<body bgcolor="#131314">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+GlobalExceptionHandler.java</font>
+</center></td></tr></table>
+<pre><span class="s0">package </span><span class="s1">com.example.secure.security.exception</span><span class="s2">;</span>
+
+<span class="s0">import <a href="../../../../../com/example/secure/security/Entitites/ErrorResponse.java.html">com.example.secure.security.Entitites.ErrorResponse</a></span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">io.jsonwebtoken.JwtException</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.http.HttpStatus</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.http.ResponseEntity</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.web.bind.annotation.ControllerAdvice</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.web.bind.annotation.ExceptionHandler</span><span class="s2">;</span>
+
+<span class="s1">@ControllerAdvice</span>
+<span class="s0">public class </span><span class="s1">GlobalExceptionHandler {</span>
+
+    <span class="s1">@ExceptionHandler(<a href="CustomException.java.html">CustomException</a>.</span><span class="s0">class</span><span class="s1">)</span>
+    <span class="s0">public </span><span class="s1">ResponseEntity&lt;ErrorResponse&gt; handleCustomException(<a href="CustomException.java.html">CustomException</a> ex) {</span>
+        <a href="../../../../../com/example/secure/security/Entitites/ErrorResponse.java.html">ErrorResponse</a> <span class="s1">errorResponse = </span><span class="s0">new <a href="../../../../../com/example/secure/security/Entitites/ErrorResponse.java.html">ErrorResponse</a></span><span class="s1">(</span>
+                <span class="s1">ex.getMessage()</span><span class="s2">,</span>
+                <span class="s1">HttpStatus.BAD_REQUEST.value() </span><span class="s3">// or any other status you want</span>
+
+        <span class="s1">)</span><span class="s2">;</span>
+        <span class="s0">return new </span><span class="s1">ResponseEntity&lt;&gt;(errorResponse</span><span class="s2">, </span><span class="s1">HttpStatus.BAD_REQUEST)</span><span class="s2">;</span>
+    <span class="s1">}</span>
+
+    <span class="s1">@ExceptionHandler(Exception.</span><span class="s0">class</span><span class="s1">)</span>
+    <span class="s0">public </span><span class="s1">ResponseEntity&lt;ErrorResponse&gt; handleGenericException(Exception ex) {</span>
+        <a href="../../../../../com/example/secure/security/Entitites/ErrorResponse.java.html">ErrorResponse</a> <span class="s1">errorResponse = </span><span class="s0">new <a href="../../../../../com/example/secure/security/Entitites/ErrorResponse.java.html">ErrorResponse</a></span><span class="s1">(</span>
+                <span class="s4">&quot;An unexpected error occurred&quot;</span><span class="s2">,</span>
+                <span class="s1">HttpStatus.INTERNAL_SERVER_ERROR.value()</span>
+        <span class="s1">)</span><span class="s2">;</span>
+        <span class="s0">return new </span><span class="s1">ResponseEntity&lt;&gt;(errorResponse</span><span class="s2">, </span><span class="s1">HttpStatus.INTERNAL_SERVER_ERROR)</span><span class="s2">;</span>
+    <span class="s1">}</span>
+    <span class="s1">@ExceptionHandler(JwtException.</span><span class="s0">class</span><span class="s1">) </span><span class="s3">// Handles general JWT exceptions</span>
+    <span class="s0">public </span><span class="s1">ResponseEntity&lt;ErrorResponse&gt; handleJwtException(JwtException ex) {</span>
+        <a href="../../../../../com/example/secure/security/Entitites/ErrorResponse.java.html">ErrorResponse</a> <span class="s1">errorResponse = </span><span class="s0">new <a href="../../../../../com/example/secure/security/Entitites/ErrorResponse.java.html">ErrorResponse</a></span><span class="s1">(</span>
+                <span class="s4">&quot;Invalid token&quot;</span><span class="s2">,</span>
+                <span class="s1">HttpStatus.UNAUTHORIZED.value()</span>
+        <span class="s1">)</span><span class="s2">;</span>
+        <span class="s0">return new </span><span class="s1">ResponseEntity&lt;&gt;(errorResponse</span><span class="s2">, </span><span class="s1">HttpStatus.UNAUTHORIZED)</span><span class="s2">;</span>
+    <span class="s1">}</span>
+
+    <span class="s3">// You can add more specific exception handlers as needed</span>
+<span class="s1">}</span>
+</pre>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<html>
+<head>
+<title>SecurityConfig.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #ed864a;}
+.s1 { color: #ebebeb;}
+.s2 { color: #ed864a; font-weight: bold;}
+.s3 { color: #7ec3e6;}
+.s4 { color: #54b33e;}
+</style>
+</head>
+<body bgcolor="#131314">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+SecurityConfig.java</font>
+</center></td></tr></table>
+<pre><span class="s0">package </span><span class="s1">com.example.secure.security.config</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">jakarta.servlet.Filter</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">lombok.RequiredArgsConstructor</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.context.annotation.Bean</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.context.annotation.Configuration</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.scheduling.annotation.EnableAsync</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.security.authentication.AuthenticationProvider</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.security.config.annotation.web.builders.HttpSecurity</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.security.config.annotation.web.configuration.EnableWebSecurity</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.security.config.http.SessionCreationPolicy</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.security.web.SecurityFilterChain</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter</span><span class="s2">;</span>
+
+<span class="s1">@Configuration</span>
+<span class="s1">@EnableWebSecurity</span>
+<span class="s1">@EnableAsync</span>
+<span class="s1">@RequiredArgsConstructor</span>
+<span class="s0">public class </span><span class="s1">SecurityConfig {</span>
+    <span class="s0">private final <a href="JwtAuthenticationFilter.java.html">JwtAuthenticationFilter</a> </span><span class="s1">jwtAuthFilter</span><span class="s2">;</span>
+    <span class="s0">private final </span><span class="s1">AuthenticationProvider authenticationProvider</span><span class="s2">;</span>
+
+    <span class="s1">@Bean</span>
+    <span class="s1">SecurityFilterChain securityFilterChain(HttpSecurity http) </span><span class="s0">throws </span><span class="s1">Exception {</span>
+        <span class="s1">http</span>
+                <span class="s3">// Disable CSRF since we're using JWTs</span>
+                <span class="s1">.csrf(csrf -&gt; csrf.disable())</span>
+
+                <span class="s3">// Set session management to stateless</span>
+                <span class="s1">.sessionManagement(session -&gt; session</span>
+                        <span class="s1">.sessionCreationPolicy(SessionCreationPolicy.STATELESS)</span>
+                <span class="s1">)</span>
+
+                <span class="s3">// Handle unauthorized attempts</span>
+
+
+                <span class="s3">// Define URL authorization rules</span>
+                <span class="s1">.authorizeHttpRequests(auth -&gt; auth</span>
+                        <span class="s1">.requestMatchers(</span><span class="s4">&quot;/api/auth/**&quot;</span><span class="s1">).permitAll()  </span><span class="s3">// Allow public access to authentication endpoints</span>
+                        <span class="s1">.requestMatchers(</span><span class="s4">&quot;/api/demo/all&quot;</span><span class="s1">).hasRole(</span><span class="s4">&quot;ADMIN&quot;</span><span class="s1">)</span>
+                        <span class="s1">.anyRequest().authenticated()  </span><span class="s3">// All other requests require authentication</span>
+                <span class="s1">)</span>
+
+                <span class="s3">// Set the custom authentication provider</span>
+                <span class="s1">.authenticationProvider(authenticationProvider)</span>
+
+                <span class="s3">// Add the JWT authentication filter before the UsernamePasswordAuthenticationFilter</span>
+                <span class="s1">.addFilterBefore(jwtAuthFilter</span><span class="s2">, </span><span class="s1">UsernamePasswordAuthenticationFilter.</span><span class="s0">class</span><span class="s1">)</span><span class="s2">;</span>
+
+        <span class="s0">return </span><span class="s1">http.build()</span><span class="s2">;</span>
+    <span class="s1">}</span>
+<span class="s1">}</span>
+</pre>
+</body>
+</html>

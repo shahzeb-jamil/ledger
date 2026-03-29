@@ -1,0 +1,29 @@
+<html>
+<head>
+<title>UserRepository.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #ed864a;}
+.s1 { color: #ebebeb;}
+.s2 { color: #ed864a; font-weight: bold;}
+</style>
+</head>
+<body bgcolor="#131314">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+UserRepository.java</font>
+</center></td></tr></table>
+<pre><span class="s0">package </span><span class="s1">com.example.secure.security.Repository</span><span class="s2">;</span>
+
+<span class="s0">import <a href="../../../../../com/example/secure/security/Entitites/User.java.html">com.example.secure.security.Entitites.User</a></span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.data.jpa.repository.JpaRepository</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">java.util.Optional</span><span class="s2">;</span>
+
+<span class="s0">public interface </span><span class="s1">UserRepository </span><span class="s0">extends </span><span class="s1">JpaRepository&lt;User</span><span class="s2">,</span><span class="s1">Integer&gt; {</span>
+    <span class="s1">Optional&lt;User&gt; findByEmail(String email)</span><span class="s2">;</span>
+<span class="s1">}</span>
+</pre>
+</body>
+</html>

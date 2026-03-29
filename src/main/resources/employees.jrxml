@@ -1,0 +1,77 @@
+<!-- Created with Jaspersoft Studio version 7.0.1.final using JasperReports Library version 7.0.1-573496633c2b4074e32f433154b543003f7d2498  -->
+<jasperReport name="employees" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="bbe9b00f-a090-46aa-baa9-bcc064024ccf">
+    <property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+    <property name="com.jaspersoft.studio.data.defaultdataadapter" value="Sample DB"/>
+    <field name="createdDate" class="java.time.LocalDateTime">
+    </field>
+    <field name="name" class="java.lang.String">
+    </field>
+    <field name="age" class="java.lang.Integer">
+    </field>
+    <field name="salary" class="java.lang.Double">
+    </field>
+    <field name="id" class="java.lang.Long">
+    </field>
+    <background splitType="Stretch"/>
+    <title height="26" splitType="Stretch">
+        <element kind="staticText" uuid="dd3c67be-c1df-408c-8806-401002ab3518" x="230" y="0" width="91" height="21" fontSize="13.0" bold="true" hTextAlign="Center">
+            <text><![CDATA[EMPLOYEES]]></text>
+        </element>
+    </title>
+    <pageHeader height="27" splitType="Stretch"/>
+    <columnHeader height="30" splitType="Stretch">
+        <element kind="staticText" uuid="cbbf7453-f157-4975-8ca4-d48e6a2c160b" x="10" y="0" width="100" height="20" hTextAlign="Center">
+            <text><![CDATA[ID]]></text>
+            <property name="com.jaspersoft.studio.spreadsheet.connectionID" value="cd144d2f-a092-4897-b98c-ecd1a9d74891"/>
+        </element>
+        <element kind="staticText" uuid="36a58186-4252-4a07-bd05-3a0e25651ce1" x="120" y="0" width="100" height="20" hTextAlign="Center">
+            <text><![CDATA[NAME]]></text>
+            <property name="com.jaspersoft.studio.spreadsheet.connectionID" value="5b8bf12e-4eae-4126-a7ca-e50cc19280a8"/>
+        </element>
+        <element kind="staticText" uuid="70b40285-39d5-4e92-9bdb-197c417aadf1" x="230" y="0" width="100" height="20" hTextAlign="Center">
+            <text><![CDATA[AGE]]></text>
+            <property name="com.jaspersoft.studio.spreadsheet.connectionID" value="5c010d16-2e4a-4e5f-ae6e-4bec18c947f6"/>
+        </element>
+        <element kind="staticText" uuid="3e5d5f8f-3963-465a-b0be-b800f8ec479a" x="340" y="0" width="100" height="20" hTextAlign="Center">
+            <text><![CDATA[SALARY]]></text>
+            <property name="com.jaspersoft.studio.spreadsheet.connectionID" value="f30abcc2-6644-43a4-b265-320c96e63ef2"/>
+        </element>
+        <element kind="staticText" uuid="27b9cbdc-39e2-447a-ad9e-b6a34011bb60" x="450" y="0" width="100" height="20" hTextAlign="Center">
+            <text><![CDATA[CREATED_DATE]]></text>
+            <property name="com.jaspersoft.studio.spreadsheet.connectionID" value="d818c758-9657-4523-97bf-794d80095f42"/>
+        </element>
+    </columnHeader>
+    <detail>
+        <band height="43" splitType="Stretch">
+            <element kind="textField" uuid="89a2d34d-98c3-4bdf-aa02-055253d56239" x="10" y="10" width="100" height="20" hTextAlign="Center">
+                <expression><![CDATA[$F{id}]]></expression>
+                <property name="com.jaspersoft.studio.spreadsheet.connectionID" value="cd144d2f-a092-4897-b98c-ecd1a9d74891"/>
+            </element>
+            <element kind="textField" uuid="7c2ce452-4cd2-4550-83f2-a9ea48dfc110" x="120" y="10" width="100" height="20" hTextAlign="Center">
+                <expression><![CDATA[$F{name}]]></expression>
+                <property name="com.jaspersoft.studio.spreadsheet.connectionID" value="5b8bf12e-4eae-4126-a7ca-e50cc19280a8"/>
+            </element>
+            <element kind="textField" uuid="e3c29e12-6f38-4e4c-8927-c2894a456c07" x="230" y="10" width="100" height="20" hTextAlign="Center">
+                <expression><![CDATA[ $F{age} < 25 ? "Young" : ($F{age} < 50 ? "MiddleAge" : "Old")]]></expression>
+                <property name="com.jaspersoft.studio.spreadsheet.connectionID" value="5c010d16-2e4a-4e5f-ae6e-4bec18c947f6"/>
+            </element>
+            <element kind="textField" uuid="5b7e7c9c-c71d-4f40-a325-5a6fa5db1b62" x="340" y="10" width="100" height="20" hTextAlign="Center">
+                <expression><![CDATA[ $F{salary} != null ? new java.math.BigDecimal($F{salary}).setScale(2, java.math.RoundingMode.HALF_UP).toString() : "0.00"]]></expression>
+                <property name="com.jaspersoft.studio.spreadsheet.connectionID" value="f30abcc2-6644-43a4-b265-320c96e63ef2"/>
+            </element>
+            <element kind="textField" uuid="b3aa53f0-b701-44a4-ae7f-962e73e2ab20" x="450" y="10" width="100" height="20" hTextAlign="Center">
+                <expression><![CDATA[ new java.text.SimpleDateFormat("yyyy/MM/dd HH:mm:ss")
+            .format(java.util.Date.from($F{createdDate}.atZone(java.time.ZoneId.systemDefault()).toInstant()))]]></expression>
+
+                <property name="com.jaspersoft.studio.spreadsheet.connectionID" value="d818c758-9657-4523-97bf-794d80095f42"/>
+            </element>
+        </band>
+    </detail>
+    <columnFooter splitType="Stretch"/>
+    <pageFooter height="30" splitType="Stretch">
+        <element kind="textField" uuid="15deabc3-71d5-471b-8c3e-ce27fe483aa6" x="230" y="0" width="100" height="30" hTextAlign="Center">
+            <expression><![CDATA["Page " + $V{PAGE_NUMBER}]]></expression>
+        </element>
+    </pageFooter>
+    <summary splitType="Stretch"/>
+</jasperReport>

@@ -1,0 +1,84 @@
+<html>
+<head>
+<title>User.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #ed864a;}
+.s1 { color: #ebebeb;}
+.s2 { color: #ed864a; font-weight: bold;}
+.s3 { color: #54b33e;}
+</style>
+</head>
+<body bgcolor="#131314">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+User.java</font>
+</center></td></tr></table>
+<pre><span class="s0">package </span><span class="s1">com.example.secure.security.Entitites</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">com.fasterxml.jackson.annotation.JsonIgnore</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">jakarta.persistence.*</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">lombok.*</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.security.core.GrantedAuthority</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.security.core.authority.SimpleGrantedAuthority</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org.springframework.security.core.userdetails.UserDetails</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">java.util.Collection</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java.util.List</span><span class="s2">;</span>
+
+<span class="s1">@Data</span>
+<span class="s1">@Builder</span>
+<span class="s1">@NoArgsConstructor</span>
+<span class="s1">@AllArgsConstructor</span>
+<span class="s1">@Entity</span>
+<span class="s0">public class </span><span class="s1">User </span><span class="s0">implements </span><span class="s1">UserDetails {</span>
+    <span class="s1">@Id</span>
+    <span class="s1">@GeneratedValue</span>
+    <span class="s0">private </span><span class="s1">Integer id</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">String firstname</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">String lastname</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">String email</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">String password</span><span class="s2">;</span>
+    <span class="s1">@Enumerated(EnumType.STRING)</span>
+    <span class="s0">private <a href="Role.java.html">Role</a> </span><span class="s1">role</span><span class="s2">;</span>
+    <span class="s1">@JsonIgnore</span>
+    <span class="s1">@Override</span>
+    <span class="s0">public </span><span class="s1">Collection&lt;? </span><span class="s0">extends </span><span class="s1">GrantedAuthority&gt; getAuthorities() {</span>
+        <span class="s0">return </span><span class="s1">List.of(</span><span class="s0">new </span><span class="s1">SimpleGrantedAuthority(</span><span class="s3">&quot;ROLE_&quot;</span><span class="s1">+role.name()))</span><span class="s2">;</span>
+    <span class="s1">}</span>
+<span class="s1">@JsonIgnore</span>
+    <span class="s1">@Override</span>
+    <span class="s0">public </span><span class="s1">String getPassword() {</span>
+        <span class="s0">return </span><span class="s1">password</span><span class="s2">;</span>
+    <span class="s1">}</span>
+    <span class="s1">@JsonIgnore</span>
+    <span class="s1">@Override</span>
+    <span class="s0">public </span><span class="s1">String getUsername() {</span>
+        <span class="s0">return </span><span class="s1">email</span><span class="s2">;</span>
+    <span class="s1">}</span>
+
+    <span class="s1">@JsonIgnore</span>
+    <span class="s1">@Override</span>
+    <span class="s0">public boolean </span><span class="s1">isAccountNonExpired() {</span>
+        <span class="s0">return true</span><span class="s2">;</span>
+    <span class="s1">}</span>
+    <span class="s1">@JsonIgnore</span>
+    <span class="s1">@Override</span>
+    <span class="s0">public boolean </span><span class="s1">isAccountNonLocked() {</span>
+        <span class="s0">return true</span><span class="s2">;</span>
+    <span class="s1">}</span>
+    <span class="s1">@JsonIgnore</span>
+    <span class="s1">@Override</span>
+    <span class="s0">public boolean </span><span class="s1">isCredentialsNonExpired() {</span>
+        <span class="s0">return true</span><span class="s2">;</span>
+    <span class="s1">}</span>
+    <span class="s1">@JsonIgnore</span>
+    <span class="s1">@Override</span>
+    <span class="s0">public boolean </span><span class="s1">isEnabled() {</span>
+        <span class="s0">return true</span><span class="s2">;</span>
+    <span class="s1">}</span>
+<span class="s1">}</span>
+</pre>
+</body>
+</html>
